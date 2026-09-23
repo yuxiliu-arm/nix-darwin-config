@@ -57,6 +57,9 @@ vim.list_extend(lvim.lsp.automatic_configuration.skipped_servers,
     "rust-analyzer",
     "coq_lsp",
   })
+-- coq-lsp is supplied by the active Nix/direnv environment.  Keep Mason from
+-- trying to install its own copy if an ftplugin requests this server.
+table.insert(lvim.lsp.installer.setup.automatic_installation.exclude, "coq_lsp")
 lvim.format_on_save = {
   enabled = true,
   pattern = "*re,*.ml,*.iml,*.mli,dune,*.lua,*.lean,*.nix,*.hs,*.rs,*.cc,*.ts,*.html,*js,*py",
@@ -399,6 +402,17 @@ lvim.plugins = {
       require("textcase").setup {}
     end
   },
+  {
+    "whonore/Coqtail",
+    init = function()
+      -- This checkout has a Dune project for the extracted OCaml code, but the
+      -- Rocq sources are configured by _CoqProject/_RocqProject.
+      vim.g.coqtail_build_system = "prefer-coqproject"
+
+      -- use custom indent, see ./after/ftplugin/coq.lua
+      vim.g.coqtail_noindent = 1
+    end,
+  }
 }
 
 -- nvim options {
